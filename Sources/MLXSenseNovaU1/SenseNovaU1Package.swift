@@ -54,6 +54,28 @@ public enum SenseNovaVariant: String, Codable, Sendable, CaseIterable {
     /// quant); it has not been timed or measured for memory separately.
     case fast8V2TailSteer = "TailSteer-8step-v2-8bit"
 
+    /// **SenseNova-U1.6 distill tiers** (AB-T-0730): the official U1.6 8-step and
+    /// 4-step adapters (`sensenova/SenseNova-U1.6-8B-MoT-LoRAs` @ `3f955cc2`,
+    /// `…-LoRA-{8,4}step-v1.0`) merged into `sensenova/SenseNova-U1.6-8B-MoT` @
+    /// `8f582699` through the same path as the U1.5 tiers. U1.6 is a retrain on the
+    /// U1.5 architecture: identical config and key set, and both adapters have the
+    /// U1.5 V2 adapter's 882-tensor layout.
+    ///
+    /// These sit BESIDE the U1.5 tiers and replace none of them. At seed 42 over
+    /// eight prompts they are a different draw (cos 0.28–0.92 against `fast8V2`):
+    /// better on dense multi-label text, worse on a minimalist title poster
+    /// (`Docs/receipts/u16-smoke/`). There is no U1.6 TailSteer, pose or 16 GB
+    /// fill tier.
+    ///
+    /// VQA runs on U1.6's own understanding stream, which is bit-identical to the
+    /// U1.6 base artifact's but is NOT U1.5's: answers differ from the U1.5 tiers.
+    ///
+    /// The 4-step tiers run 4 steps, cfg 1.
+    case u16Fast8 = "u1.6-8step-8bit"
+    case u16Fast4 = "u1.6-8step-4bit"
+    case u16Turbo8 = "u1.6-4step-8bit"
+    case u16Turbo4 = "u1.6-4step-4bit"
+
     /// **Pose specialty, bf16.** The RefControl pose adapter (v1 @3000, rank 32
     /// / alpha 32, 294 `*_mot_gen` gen-stream projections) merged into the base
     /// checkpoint at fp32 and cast — the same merge the base tiers get for the
@@ -67,20 +89,34 @@ public enum SenseNovaVariant: String, Codable, Sendable, CaseIterable {
     /// checkpoint-specific, not a property of the tier.
     case pose8 = "pose-8bit"
 
-    public var repo: String { "mlx-community/SenseNova-U1.5-8B-MoT-\(rawValue)" }
+    /// U1.6 tiers: the raw value carries a `u1.6-` prefix (it is the persisted
+    /// configuration key); the repo name carries the generation in the model name.
+    public var isU16: Bool {
+        switch self {
+        case .u16Fast8, .u16Fast4, .u16Turbo8, .u16Turbo4: return true
+        default: return false
+        }
+    }
+
+    public var repo: String {
+        isU16
+            ? "mlx-community/SenseNova-U1.6-8B-MoT-\(rawValue.dropFirst("u1.6-".count))"
+            : "mlx-community/SenseNova-U1.5-8B-MoT-\(rawValue)"
+    }
 
     public var quant: Quant {
         switch self {
         case .bf16, .poseBf16: return .bf16
-        case .q8, .fast8, .fast8V2, .fast8V2TailSteer, .pose8: return .int8
-        case .fast4, .fast4V2: return .int4
+        case .q8, .fast8, .fast8V2, .fast8V2TailSteer, .pose8, .u16Fast8, .u16Turbo8: return .int8
+        case .fast4, .fast4V2, .u16Fast4, .u16Turbo4: return .int4
         }
     }
 
-    /// LoRA-merged distill tiers run cfg-free at 8 steps (the vendor contract).
+    /// LoRA-merged distill tiers run cfg-free at their adapter's step count (the
+    /// vendor contract): 8 steps, or 4 on the U1.6 4-step tiers.
     public var isDistilled: Bool {
         self == .fast8 || self == .fast4 || self == .fast8V2 || self == .fast4V2
-            || self == .fast8V2TailSteer
+            || self == .fast8V2TailSteer || isU16
     }
 
     /// The upstream checkpoint this tier was converted from. The package manifest's
@@ -90,6 +126,8 @@ public enum SenseNovaVariant: String, Codable, Sendable, CaseIterable {
         switch self {
         case .fast8V2TailSteer:
             return ("sensenova/SenseNova-U1.5-8B-MoT-TailSteer", "d6dc59dcacae1b2cb962bbcc25fd08912aa03a87")
+        case .u16Fast8, .u16Fast4, .u16Turbo8, .u16Turbo4:
+            return ("sensenova/SenseNova-U1.6-8B-MoT", "8f582699bac7f1e5362df2a776397d0e1a963b6c")
         default:
             return ("sensenova/SenseNova-U1.5-8B-MoT", "07d76f61474b9c6e6999e22c559314d3439b8c81")
         }
@@ -103,6 +141,7 @@ public enum SenseNovaVariant: String, Codable, Sendable, CaseIterable {
     /// 28-vs-50 comparison at fixed seed costs 1.84× for ~6 % more
     /// high-frequency texture, and every pose receipt was rendered at 28.
     public var defaultSteps: Int {
+        if self == .u16Turbo8 || self == .u16Turbo4 { return 4 }
         if isDistilled { return 8 }
         return isPoseTuned ? 28 : 50
     }

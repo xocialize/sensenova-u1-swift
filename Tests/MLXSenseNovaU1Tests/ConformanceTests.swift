@@ -48,7 +48,8 @@ final class ConformanceTests: XCTestCase {
         for variant in SenseNovaVariant.allCases where variant.isDistilled {
             XCTAssertTrue(variant.capabilities.contains(.imageEdit), "\(variant) edit")
             XCTAssertTrue(variant.capabilities.contains(.imageAnalysis), "\(variant) VQA")
-            XCTAssertEqual(variant.defaultSteps, 8)
+            let fourStep = variant == .u16Turbo8 || variant == .u16Turbo4
+            XCTAssertEqual(variant.defaultSteps, fourStep ? 4 : 8)
             XCTAssertEqual(variant.defaultGuidance, 1.0)
         }
     }
@@ -65,7 +66,8 @@ final class ConformanceTests: XCTestCase {
                     source.repo.hasPrefix("mlx-community/"),
                     "\(variant): fetch address must be ours (\(source.repo))")
                 XCTAssertTrue(
-                    source.repo.contains("SenseNova-U1.5-8B-MoT"),
+                    source.repo.contains(
+                        variant.isU16 ? "SenseNova-U1.6-8B-MoT" : "SenseNova-U1.5-8B-MoT"),
                     "\(variant): artifact name must carry the upstream checkpoint name")
             }
         }
@@ -81,10 +83,36 @@ final class ConformanceTests: XCTestCase {
         XCTAssertTrue(v.isDistilled)
         XCTAssertFalse(v.isPoseTuned)
         XCTAssertEqual(v.upstream.repo, "sensenova/SenseNova-U1.5-8B-MoT-TailSteer")
-        for other in SenseNovaVariant.allCases where other != v {
+        for other in SenseNovaVariant.allCases where other != v && !other.isU16 {
             XCTAssertEqual(other.upstream.repo, SenseNovaU1Package.manifest.provenance.sourceRepo)
             XCTAssertEqual(other.upstream.revision, SenseNovaU1Package.manifest.provenance.revision)
         }
+    }
+
+    /// The U1.6 distill tiers: own repos under the U1.6 model name, own upstream
+    /// pin, and the 4-step tiers default to 4 steps.
+    func testU16Tiers() {
+        let expected: [(SenseNovaVariant, String, Quant, Int)] = [
+            (.u16Fast8, "mlx-community/SenseNova-U1.6-8B-MoT-8step-8bit", .int8, 8),
+            (.u16Fast4, "mlx-community/SenseNova-U1.6-8B-MoT-8step-4bit", .int4, 8),
+            (.u16Turbo8, "mlx-community/SenseNova-U1.6-8B-MoT-4step-8bit", .int8, 4),
+            (.u16Turbo4, "mlx-community/SenseNova-U1.6-8B-MoT-4step-4bit", .int4, 4),
+        ]
+        for (variant, repo, quant, steps) in expected {
+            XCTAssertTrue(variant.isU16)
+            XCTAssertEqual(variant.repo, repo)
+            XCTAssertEqual(variant.quant, quant)
+            XCTAssertEqual(variant.defaultSteps, steps)
+            XCTAssertEqual(variant.defaultGuidance, 1.0)
+            XCTAssertTrue(variant.isDistilled)
+            XCTAssertFalse(variant.isPoseTuned)
+            XCTAssertEqual(variant.upstream.repo, "sensenova/SenseNova-U1.6-8B-MoT")
+            XCTAssertEqual(variant.upstream.revision, "8f582699bac7f1e5362df2a776397d0e1a963b6c")
+            XCTAssertNil(SenseNovaWindow.fill768.footprint(for: variant))
+        }
+        XCTAssertEqual(SenseNovaVariant.allCases.filter(\.isU16).count, 4)
+        // the persisted key round-trips
+        XCTAssertEqual(SenseNovaVariant(rawValue: "u1.6-4step-8bit"), .u16Turbo8)
     }
 
     func testMATGatePerVariant() {

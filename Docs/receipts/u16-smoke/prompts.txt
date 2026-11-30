@@ -1,0 +1,8 @@
+lake|A cinematic mountain lake at sunrise, realistic photography.
+portrait|Close-up studio portrait of an elderly fisherman with weathered skin, soft window light, 85mm, shallow depth of field.
+poster|Minimalist poster for a jazz concert titled 'BLUE HOUR', bold sans-serif typography, two-colour print.
+product|A matte black ceramic coffee mug on a walnut table, product photography, soft diffused lighting, neutral grey background.
+illustration|A watercolour illustration of a red fox sleeping under a birch tree in autumn, loose brushwork, paper texture.
+fullbody|Full-body photograph of a ballet dancer mid-leap in a sunlit rehearsal studio, both arms extended, bare feet visible, natural proportions, 35mm film grain.
+infographic|An infographic poster titled 'HOW TO BREW POUR-OVER COFFEE' with four numbered steps labelled '1. Grind 20 g', '2. Bloom 30 s', '3. Pour 300 ml', '4. Enjoy', flat illustration, warm palette.
+fashion|A horizontal fashion editorial from an extremely close, low, wide-angle viewpoint, with a pronounced diagonal tilt. A woman with freckles and a broad, toothy smile fills the upper center; dark curls stream left across a red-orange building with rows of slanted windows. She wears a lime-green plaid suit with wide lapels, one bent knee visible at lower left. The sleeve on the right extends toward the lens, its enlarged checks and seams heightening the foreshortening. Deep clear blue sky frames the upper right. The color is punchy, with direct light and a candid, energetic quality. No readable text or chart.

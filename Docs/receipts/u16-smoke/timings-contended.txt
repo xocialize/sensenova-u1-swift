@@ -1,0 +1,52 @@
+[cli] 8-step 1024x1024: 23.9s total, 2.99s/step peak: 19644 MB  <- u15-8step-v2-8bit lake
+[cli] 8-step 1024x1024: 16.9s total, 2.11s/step peak: 19667 MB  <- u15-8step-v2-8bit portrait
+[cli] 8-step 1024x1024: 17.8s total, 2.22s/step peak: 19647 MB  <- u15-8step-v2-8bit poster
+[cli] 8-step 1024x1024: 19.9s total, 2.49s/step peak: 19712 MB  <- u15-8step-v2-8bit product
+[cli] 8-step 1024x1024: 19.6s total, 2.45s/step peak: 19712 MB  <- u15-8step-v2-8bit illustration
+[cli] 8-step 1024x1024: 22.0s total, 2.75s/step peak: 19648 MB  <- u15-8step-v2-8bit fullbody
+[cli] 8-step 1024x1024: 18.8s total, 2.35s/step peak: 19654 MB  <- u15-8step-v2-8bit infographic
+[cli] 8-step 1024x1024: 17.1s total, 2.14s/step peak: 19730 MB  <- u15-8step-v2-8bit fashion
+ <- u16-8step-8bit lake
+ <- u16-8step-8bit portrait
+ <- u16-8step-8bit poster
+ <- u16-8step-8bit product
+ <- u16-8step-8bit illustration
+ <- u16-8step-8bit fullbody
+ <- u16-8step-8bit infographic
+ <- u16-8step-8bit fashion
+ <- u16-4step-8bit lake
+ <- u16-4step-8bit portrait
+ <- u16-4step-8bit poster
+ <- u16-4step-8bit product
+ <- u16-4step-8bit illustration
+ <- u16-4step-8bit fullbody
+ <- u16-4step-8bit infographic
+ <- u16-4step-8bit fashion
+ <- u16-base50-8bit portrait
+ <- u16-base50-8bit poster
+ <- u16-base50-8bit fullbody
+[cli] 50-step 1024x1024: 173.5s total, 3.47s/step peak: 19677 MB  <- u15-base50-8bit portrait
+[cli] 50-step 1024x1024: 147.0s total, 2.94s/step peak: 19677 MB  <- u15-base50-8bit poster
+[cli] 50-step 1024x1024: 136.2s total, 2.72s/step peak: 19678 MB  <- u15-base50-8bit fullbody
+[cli] 8-step 1024x1024: 16.8s total, 2.10s/step
+[cli] 8-step 1024x1024: 15.1s total, 1.89s/step peak: 19644 MB  <- u16-8step-8bit lake
+[cli] 8-step 1024x1024: 16.1s total, 2.01s/step peak: 19647 MB  <- u16-8step-8bit portrait
+[cli] 8-step 1024x1024: 15.9s total, 1.98s/step peak: 19647 MB  <- u16-8step-8bit poster
+[cli] 8-step 1024x1024: 15.5s total, 1.94s/step peak: 19688 MB  <- u16-8step-8bit product
+[cli] 8-step 1024x1024: 15.7s total, 1.96s/step peak: 19647 MB  <- u16-8step-8bit illustration
+[cli] 8-step 1024x1024: 15.4s total, 1.92s/step peak: 19648 MB  <- u16-8step-8bit fullbody
+[cli] 8-step 1024x1024: 15.9s total, 1.99s/step peak: 19654 MB  <- u16-8step-8bit infographic
+[cli] 8-step 1024x1024: 15.7s total, 1.97s/step peak: 19730 MB  <- u16-8step-8bit fashion
+[cli] 4-step 1024x1024: 8.4s total, 2.10s/step peak: 19644 MB  <- u16-4step-8bit lake
+[cli] 4-step 1024x1024: 8.0s total, 2.00s/step peak: 19647 MB  <- u16-4step-8bit portrait
+[cli] 4-step 1024x1024: 7.6s total, 1.89s/step peak: 19647 MB  <- u16-4step-8bit poster
+[cli] 4-step 1024x1024: 8.1s total, 2.02s/step peak: 19647 MB  <- u16-4step-8bit product
+[cli] 4-step 1024x1024: 8.4s total, 2.10s/step peak: 19706 MB  <- u16-4step-8bit illustration
+[cli] 4-step 1024x1024: 7.9s total, 1.97s/step peak: 19648 MB  <- u16-4step-8bit fullbody
+[cli] 4-step 1024x1024: 8.0s total, 1.99s/step peak: 19654 MB  <- u16-4step-8bit infographic
+[cli] 4-step 1024x1024: 8.4s total, 2.11s/step peak: 19666 MB  <- u16-4step-8bit fashion
+[cli] 50-step 1024x1024: 185.5s total, 3.71s/step peak: 19677 MB  <- u16-base50-8bit portrait
+[cli] 50-step 1024x1024: 186.1s total, 3.72s/step peak: 19677 MB  <- u16-base50-8bit poster
+[cli] 50-step 1024x1024: 187.9s total, 3.76s/step peak: 19678 MB  <- u16-base50-8bit fullbody
+[cli] 8-step 1024x1024: 18.0s total, 2.25s/step
+[cli] 8-step 1024x1024: 17.4s total, 2.17s/step

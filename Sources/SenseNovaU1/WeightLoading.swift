@@ -126,9 +126,19 @@ public enum WeightLoading {
         quantBits: Int? = nil,
         quantGroupSize: Int = 64,
         loraMergedNote: String? = nil,
-        shardBytes: Int = 5 << 30
+        shardBytes: Int = 5 << 30,
+        tokenizerJSON: URL? = nil
     ) throws {
         let fm = FileManager.default
+        // The artifact must load on its own, and loading needs `tokenizer.json`,
+        // which upstream does not ship (vocab.json + merges.txt only). Refuse
+        // before writing 20 GB rather than produce an artifact that cannot load.
+        let tokenizerSource = tokenizerJSON ?? sourceDir.appendingPathComponent("tokenizer.json")
+        guard fm.fileExists(atPath: tokenizerSource.resolvingSymlinksInPath().path) else {
+            throw SenseNovaError.badWeights(
+                "no tokenizer.json at \(tokenizerSource.path): export it (AutoTokenizer.save_pretrained) "
+                    + "into the source directory or pass one with --tokenizer-json")
+        }
         try fm.createDirectory(at: outDir, withIntermediateDirectories: true)
 
         // MLX is lazy: an unevaluated tensor serializes as ZEROS with no error.
@@ -179,9 +189,13 @@ public enum WeightLoading {
         try JSONSerialization.data(withJSONObject: config, options: [.sortedKeys, .prettyPrinted])
             .write(to: outDir.appendingPathComponent("config.json"))
 
+        // Copy file CONTENTS: in a Hugging Face cache snapshot these are relative
+        // symlinks into ../../blobs, and `copyItem` would reproduce the link, which
+        // dangles anywhere else (AB-T-0730).
         for aux in ["tokenizer.json", "tokenizer_config.json", "vocab.json", "merges.txt",
                     "added_tokens.json", "special_tokens_map.json"] {
-            let src = sourceDir.appendingPathComponent(aux)
+            let src = (aux == "tokenizer.json" ? tokenizerSource : sourceDir.appendingPathComponent(aux))
+                .resolvingSymlinksInPath()
             let dst = outDir.appendingPathComponent(aux)
             if fm.fileExists(atPath: src.path) {
                 try? fm.removeItem(at: dst)

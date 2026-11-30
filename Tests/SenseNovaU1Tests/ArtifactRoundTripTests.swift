@@ -45,6 +45,50 @@ final class ArtifactRoundTripTests: XCTestCase {
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         try JSONSerialization.data(withJSONObject: Self.tinyConfigJSON())
             .write(to: dir.appendingPathComponent("config.json"))
+        try Data("{}".utf8).write(to: dir.appendingPathComponent("tokenizer.json"))
+    }
+
+    /// The source layout of a Hugging Face cache snapshot: every aux file is a
+    /// RELATIVE symlink into ../blobs, and there is no tokenizer.json (upstream
+    /// ships vocab.json + merges.txt only). Both broke a U1.6 convert (AB-T-0730).
+    func testConvertFromCacheSnapshotCopiesContentsAndNeedsATokenizer() throws {
+        try Device.withDefaultDevice(Device.cpu) {
+            let fm = FileManager.default
+            let tmp = URL(fileURLWithPath: NSTemporaryDirectory())
+                .appendingPathComponent("sn-artifact-snap-\(UUID().uuidString)")
+            let blobs = tmp.appendingPathComponent("blobs")
+            let source = tmp.appendingPathComponent("snapshot")
+            let artifact = tmp.appendingPathComponent("artifact")
+            defer { try? fm.removeItem(at: tmp) }
+            try fm.createDirectory(at: blobs, withIntermediateDirectories: true)
+            try fm.createDirectory(at: source, withIntermediateDirectories: true)
+            try JSONSerialization.data(withJSONObject: Self.tinyConfigJSON())
+                .write(to: source.appendingPathComponent("config.json"))
+            try Data("{\"a\":0}".utf8).write(to: blobs.appendingPathComponent("vocabblob"))
+            try fm.createSymbolicLink(
+                atPath: source.appendingPathComponent("vocab.json").path,
+                withDestinationPath: "../blobs/vocabblob")
+
+            let model = NEOChatModel(try NEOChatConfig.load(from: source))
+            eval(model)
+
+            // no tokenizer.json anywhere: refuse, and write nothing
+            XCTAssertThrowsError(
+                try WeightLoading.saveArtifact(model: model, to: artifact, sourceDir: source))
+            XCTAssertFalse(fm.fileExists(atPath: artifact.path), "a refused convert left output behind")
+
+            let tokenizer = tmp.appendingPathComponent("elsewhere-tokenizer.json")
+            try Data("{\"t\":1}".utf8).write(to: tokenizer)
+            try WeightLoading.saveArtifact(
+                model: model, to: artifact, sourceDir: source, tokenizerJSON: tokenizer)
+
+            for (name, expected) in [("vocab.json", "{\"a\":0}"), ("tokenizer.json", "{\"t\":1}")] {
+                let url = artifact.appendingPathComponent(name)
+                let type = try fm.attributesOfItem(atPath: url.path)[.type] as? FileAttributeType
+                XCTAssertEqual(type, .typeRegular, "\(name) was copied as a link")
+                XCTAssertEqual(try String(contentsOf: url, encoding: .utf8), expected)
+            }
+        }
     }
 
     func testSaveLoadRoundTripIsExact() throws {

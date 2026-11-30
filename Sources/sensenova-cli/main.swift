@@ -300,7 +300,8 @@ if let outDir = arg("convert") {
     try WeightLoading.saveArtifact(
         model: model, to: URL(fileURLWithPath: outDir), sourceDir: weights,
         quantBits: quantBits,
-        loraMergedNote: loraURL.map { $0.deletingPathExtension().lastPathComponent })
+        loraMergedNote: loraURL.map { $0.deletingPathExtension().lastPathComponent },
+        tokenizerJSON: arg("tokenizer-json").map { URL(fileURLWithPath: $0) })
     exit(0)
 }
 print("[cli] loaded in \(String(format: "%.1f", Date().timeIntervalSince(t0)))s")
